@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - Malpani Bajaj</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <style>
+        :root {
+            --primary-color: #e60000;
+            --secondary-color: #1a1a1a;
+            --light-bg: #f8f9fa;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--secondary-color) 0%, #333 100%);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            position: fixed;
+            width: 16.666667%;
+            z-index: 1000;
+        }
+        
+        .sidebar .nav-link {
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin: 5px 0;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .sidebar .nav-link i {
+            width: 25px;
+        }
+        
+        .brand-logo {
+            color: var(--primary-color);
+            font-size: 24px;
+            font-weight: bold;
+            padding: 20px 0;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: 16.666667%;
+            z-index: 999;
+            padding: 15px 20px;
+        }
+        
+        .main-content {
+            margin-left: 16.666667%;
+            margin-top: 60px;
+            padding: 20px;
+        }
+        
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            min-height: 420px;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 350px;
+            width: 100%;
+        }
+        
+        .insight-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+        
+        .insight-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #cc0000;
+            border-color: #cc0000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-2 sidebar p-0">
+                <div class="brand-logo">
+                    <i class="fas fa-motorcycle"></i> <img src="/static/logo/bajalogo.png" alt="Bajaj" height="30">
+                </div>
+                <nav class="nav flex-column p-3">
+                    <a class="nav-link" href="/">
+                        <i class="fas fa-home"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="/sales">
+                        <i class="fas fa-shopping-cart"></i> Sales Entry
+                    </a>
+                    <a class="nav-link" href="/customers">
+                        <i class="fas fa-users"></i> Customers
+                    </a>
+                    <a class="nav-link" href="/marketing">
+                        <i class="fas fa-bullhorn"></i> Marketing
+                    </a>
+                    <a class="nav-link active" href="/analytics">
+                        <i class="fas fa-chart-bar"></i> Analytics
+                    </a>
+                    <a class="nav-link" href="/login">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </nav>
+            </div>
+            
+            <div class="col-md-10 main-content">
+                <nav class="navbar navbar-expand-lg navbar-light">
+                    <div class="container-fluid">
+                        <span class="navbar-brand mb-0 h1">Analytics & Reports</span>
+                    </div>
+                </nav>
+                
+                <div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="chart-card">
+                                <h5><i class="fas fa-chart-pie"></i> Model-wise Sales Distribution</h5>
+                                <div class="chart-wrapper">
+                                    <canvas id="modelPieChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="chart-card">
+                                <h5><i class="fas fa-chart-bar"></i> Model-wise Revenue</h5>
+                                <div class="chart-wrapper">
+                                    <canvas id="modelBarChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="chart-card">
+                                <h5><i class="fas fa-chart-line"></i> Monthly Sales & Revenue Trend</h5>
+                                <div class="chart-wrapper">
+                                    <canvas id="monthlyLineChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="chart-card">
+                                <h5><i class="fas fa-temperature-high"></i> Seasonal Comparison</h5>
+                                <div class="chart-wrapper">
+                                    <canvas id="seasonalChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h4 class="mb-3">Key Insights</h4>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="insight-card">
+                                <div class="d-flex align-items-center">
+                                    <div class="insight-icon" style="background: #ffe6e6; color: var(--primary-color);">
+                                        <i class="fas fa-trophy"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="mb-0">Best Selling Model</h6>
+                                        <h4 class="mb-0" id="bestSellingModel">Loading...</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="insight-card">
+                                <div class="d-flex align-items-center">
+                                    <div class="insight-icon" style="background: #e6f4ea; color: #28a745;">
+                                        <i class="fas fa-arrow-up"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="mb-0">Peak Season</h6>
+                                        <h4 class="mb-0" id="peakSeason">Loading...</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="insight-card">
+                                <div class="d-flex align-items-center">
+                                    <div class="insight-icon" style="background: #fff3cd; color: #856404;">
+                                        <i class="fas fa-arrow-down"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="mb-0">Low Season</h6>
+                                        <h4 class="mb-0" id="lowSeason">Loading...</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="chart-card">
+                                <h5><i class="fas fa-table"></i> Detailed Model Statistics</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-hover" id="modelStatsTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Model</th>
+                                                <th>Total Sales</th>
+                                                <th>Total Revenue</th>
+                                                <th>Percentage</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td colspan="4">Loading...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            console.log("Document ready, loading analytics...");
+            loadAnalytics();
+        });
+        
+        function loadAnalytics() {
+            $.ajax({
+                url: '/api/analytics',
+                method: 'GET',
+                success: function(response) {
+                    console.log("Analytics API response:", response);
+                    if (response.success) {
+                        var data = response.data;
+                        var modelData = data.model_wise;
+                        var monthlyData = data.monthly;
+                        var seasonalData = data.seasonal;
+                        
+                        var totalSales = 0;
+                        var totalRevenue = 0;
+                        var models = [];
+                        var salesCounts = [];
+                        var revenues = [];
+                        
+                        for (var model in modelData) {
+                            totalSales += modelData[model].count;
+                            totalRevenue += modelData[model].revenue;
+                            models.push(model);
+                            salesCounts.push(modelData[model].count);
+                            revenues.push(modelData[model].revenue);
+                        }
+                        
+                        console.log("Models:", models);
+                        console.log("Sales counts:", salesCounts);
+                        
+                        var colors = [
+                            '#e60000', '#ff6b6b', '#ffa500', '#ffd700', '#90EE90',
+                            '#28a745', '#007bff', '#6bb3ff', '#9c27b0', '#e91e63',
+                            '#00BCD4', '#795548', '#607D8B', '#FF5722', '#8BC34A', '#673AB7'
+                        ];
+                        
+                        // Pie Chart
+                        try {
+                            var pieCtx = document.getElementById('modelPieChart').getContext('2d');
+                            new Chart(pieCtx, {
+                                type: 'pie',
+                                data: {
+                                    labels: models,
+                                    datasets: [{
+                                        data: salesCounts,
+                                        backgroundColor: colors.slice(0, models.length)
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: {
+                                        legend: {
+                                            position: 'right',
+                                            labels: {
+                                                boxWidth: 12,
+                                                font: { size: 10 }
+                                            }
+                                        }
+                                    }
+                                }
+                            });
+                            console.log("Pie chart created");
+                        } catch(e) {
+                            console.error("Pie chart error:", e);
+                        }
+                        
+                        // Bar Chart
+                        try {
+                            var barCtx = document.getElementById('modelBarChart').getContext('2d');
+                            new Chart(barCtx, {
+                                type: 'bar',
+                                data: {
+                                    labels: models,
+                                    datasets: [{
+                                        label: 'Revenue (₹)',
+                                        data: revenues,
+                                        backgroundColor: colors.slice(0, models.length)
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: {
+                                        legend: { display: false }
+                                    },
+                                    scales: {
+                                        y: {
+                                            beginAtZero: true,
+                                            ticks: {
+                                                callback: function(value) {
+                                                    return '₹' + (value/100000).toFixed(1) + 'L';
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            });
+                            console.log("Bar chart created");
+                        } catch(e) {
+                            console.error("Bar chart error:", e);
+                        }
+                        
+                        // Monthly Line Chart
+                        try {
+                            var sortedMonths = Object.keys(monthlyData).sort();
+                            var monthlySales = sortedMonths.map(function(m) { return monthlyData[m].sales; });
+                            var monthlyRevenue = sortedMonths.map(function(m) { return monthlyData[m].revenue; });
+                            
+                            var lineCtx = document.getElementById('monthlyLineChart').getContext('2d');
+                            new Chart(lineCtx, {
+                                type: 'line',
+                                data: {
+                                    labels: sortedMonths,
+                                    datasets: [{
+                                        label: 'Sales',
+                                        data: monthlySales,
+                                        borderColor: '#e60000',
+                                        backgroundColor: 'rgba(230, 0, 0, 0.1)',
+                                        fill: true,
+                                        tension: 0.4,
+                                        yAxisID: 'y'
+                                    }, {
+                                        label: 'Revenue (₹)',
+                                        data: monthlyRevenue,
+                                        borderColor: '#28a745',
+                                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                                        fill: true,
+                                        tension: 0.4,
+                                        yAxisID: 'y1'
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    scales: {
+                                        y: {
+                                            beginAtZero: true,
+                                            title: { display: true, text: 'Number of Sales' }
+                                        },
+                                        y1: {
+                                            beginAtZero: true,
+                                            position: 'right',
+                                            title: { display: true, text: 'Revenue (₹)' },
+                                            grid: { drawOnChartArea: false },
+                                            ticks: {
+                                                callback: function(value) {
+                                                    return '₹' + (value/100000).toFixed(1) + 'L';
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            });
+                            console.log("Line chart created");
+                        } catch(e) {
+                            console.error("Line chart error:", e);
+                        }
+                        
+                        // Seasonal Chart
+                        try {
+                            var seasons = Object.keys(seasonalData);
+                            var seasonValues = seasons.map(function(s) { return seasonalData[s]; });
+                            
+                            var seasonalCtx = document.getElementById('seasonalChart').getContext('2d');
+                            new Chart(seasonalCtx, {
+                                type: 'bar',
+                                data: {
+                                    labels: seasons,
+                                    datasets: [{
+                                        label: 'Revenue (₹)',
+                                        data: seasonValues,
+                                        backgroundColor: ['#28a745', '#e60000', '#007bff', '#ffa500']
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: {
+                                        legend: { display: false }
+                                    },
+                                    scales: {
+                                        y: {
+                                            beginAtZero: true,
+                                            ticks: {
+                                                callback: function(value) {
+                                                    return '₹' + (value/100000).toFixed(1) + 'L';
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            });
+                            console.log("Seasonal chart created");
+                        } catch(e) {
+                            console.error("Seasonal chart error:", e);
+                        }
+                        
+                        // Key Insights
+                        try {
+                            var maxSales = Math.max.apply(null, salesCounts);
+                            var bestModel = models[salesCounts.indexOf(maxSales)];
+                            $('#bestSellingModel').text(bestModel || 'N/A');
+                            
+                            var sortedSeasons = seasons.slice().sort(function(a, b) {
+                                return seasonalData[b] - seasonalData[a];
+                            });
+                            $('#peakSeason').text(sortedSeasons[0] || 'N/A');
+                            $('#lowSeason').text(sortedSeasons[sortedSeasons.length - 1] || 'N/A');
+                        } catch(e) {
+                            console.error("Insights error:", e);
+                        }
+                        
+                        // Table
+                        try {
+                            var tableHtml = '';
+                            models.forEach(function(model, index) {
+                                var percentage = totalSales > 0 ? ((modelData[model].count / totalSales) * 100).toFixed(2) : 0;
+                                tableHtml += '<tr>';
+                                tableHtml += '<td>' + model + '</td>';
+                                tableHtml += '<td>' + modelData[model].count + '</td>';
+                                tableHtml += '<td>₹' + modelData[model].revenue.toLocaleString() + '</td>';
+                                tableHtml += '<td>' + percentage + '%</td>';
+                                tableHtml += '</tr>';
+                            });
+                            $('#modelStatsTable tbody').html(tableHtml);
+                        } catch(e) {
+                            console.error("Table error:", e);
+                        }
+                        
+                        console.log("All charts rendered successfully!");
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error("API Error:", error);
+                    alert('Error loading analytics data: ' + error);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
